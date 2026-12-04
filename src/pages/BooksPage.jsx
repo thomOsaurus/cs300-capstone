@@ -4,6 +4,7 @@ export default function BooksPage() {
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [search, setSearch] = useState("");
 
     useEffect(() => {
         fetch(`${import.meta.env.BASE_URL}data/books.json`)
@@ -30,11 +31,29 @@ export default function BooksPage() {
     if (error) {
         return <p>Error: {error}</p>;
     }
+    const filteredBooks = books.filter((book) =>
+        book.title.toLowerCase().includes(search.toLowerCase()) ||
+        book.creator.toLowerCase().includes(search.toLowerCase())
+    );
 
     return(
         <section>
             <h2>Explore Books</h2>
-            <BookList books={books} />
-        </section>
+        <label htmlFor="search">Search by title or author:</label>
+        <input
+            type="text"
+            id="search"
+            placeholder="Enter title or author..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+        />
+        {filteredBooks.length === 0 ? (
+            <p>No books match your search.</p>
+        ) : (
+            <p>Found {filteredBooks.length} book(s).</p>
+        )}
+       
+       <BookList books={filteredBooks} />
+    </section>
     ); 
 }
