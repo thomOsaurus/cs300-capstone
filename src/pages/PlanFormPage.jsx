@@ -35,7 +35,7 @@ export default function PlanFormPage({ onAddReading }) {
     <section>
       <h2>Add a Book to Your Reading Plan</h2>
         <form onSubmit={handleSubmit} noValidate>
-            <label htmlFor="title">BookTitle:.</label>
+            <label htmlFor="title">Book Title:</label>
             <input
                 id="title"
                 type="text"
