@@ -1,15 +1,26 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { MemoryRouter } from "react-router";
 import App from "./App.jsx";
 
-// Two sample tests so `npm test` passes from the starter.
-// They do not count toward your required tests. Replace them with tests of your own behavior.
-test("shows the starter heading", () => {
-  render(<App />);
-  expect(screen.getByText("Your application starts here")).toBeInTheDocument();
+test("shows the application heading", () => {
+  render(
+    <MemoryRouter initialEntries={["/books"]}>
+      <App />
+    </MemoryRouter>
+  );
+  expect(
+    screen.getByRole("heading", {
+      name: "Reading Explorer and Planner",
+    })
+  ).toBeInTheDocument();
 });
 
 test("renders a main landmark", () => {
-  render(<App />);
+  render(
+    <MemoryRouter initialEntries={["/books"]}>
+      <App />
+    </MemoryRouter>
+  );
   expect(screen.getByRole("main")).toBeInTheDocument();
 });
