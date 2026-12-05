@@ -1,7 +1,26 @@
-import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import App from "./App.jsx";
+
+const mockBooks = [
+  {
+    id: "books-01",
+    title: "Robot Garden",
+    creator: "Mina Reed",
+    category: "Science fiction",
+    minutes: 240,
+    description: "Fictional practice book for the science fiction collection."
+  },
+  {
+    id: "books-02",
+    title: "River Sketches",
+    creator: "Leo Park",
+    category: "Art",
+    minutes: 180,
+    description: "Fictional practice book for the art collection."
+  }
+];
 
 test("shows the application heading", () => {
   render(
@@ -23,4 +42,98 @@ test("renders a main landmark", () => {
     </MemoryRouter>
   );
   expect(screen.getByRole("main")).toBeInTheDocument();
+});
+
+test("loads and displays the book catalog", async () => {
+  // Mock the fetch function to return the mockBooks data
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => mockBooks,
+  }));
+
+  try {
+    render(
+      <MemoryRouter initialEntries={["/books"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText("Robot Garden")
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByText("River Sketches")
+    ).toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("filters books by search input", async () => {
+  // Mock the fetch function to return the mockBooks data
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => mockBooks,
+  }));
+  
+  try {
+    render(
+      <MemoryRouter initialEntries={["/books"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    // Wait for the books to be loaded
+    await screen.findByText("Robot Garden");
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Robot" }
+    }); 
+
+    expect (
+      screen.getByText("Robot Garden")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByText("River Sketches")
+    ).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("displays a message when no books match the search", async () => {
+  // Mock the fetch function to return the mockBooks data
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => mockBooks,
+  }));
+
+  try {
+    render(
+      <MemoryRouter initialEntries={["/books"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    // Wait for the books to be loaded
+    await screen.findByText("Robot Garden");
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Nonexistent Book" }
+    });
+    
+    expect(
+      screen.getByText("No books match your search.")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Robot Garden")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("River Sketches")
+    ).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
