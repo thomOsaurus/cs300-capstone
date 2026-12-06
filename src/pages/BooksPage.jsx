@@ -5,8 +5,11 @@ export default function BooksPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [search, setSearch] = useState("");
+    const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
+        setLoading(true);
+        setError(null);
         fetch(`${import.meta.env.BASE_URL}data/books.json`)
             .then((response) => {
                 if (!response.ok) {
@@ -22,14 +25,24 @@ export default function BooksPage() {
                 setError(error.message);
                 setLoading(false);
             });
-    }, []);
+    }, [retryCount]);
 
     if (loading) {
-        return <p>Loading books...</p>;
+        return <p role="status">Loading books...</p>;
     }
 
     if (error) {
-        return <p>Error: {error}</p>;
+        return (
+            <section>
+                <p role="alert">Error: {error}</p>
+                <button
+                 type="button"
+                 onClick={() => setRetryCount((prev) => prev + 1)}
+                    >
+                    Retry
+                </button>
+            </section>
+        );
     }
     const filteredBooks = books.filter((book) =>
         book.title.toLowerCase().includes(search.toLowerCase()) ||
