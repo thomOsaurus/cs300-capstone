@@ -137,3 +137,59 @@ test("displays a message when no books match the search", async () => {
     vi.unstubAllGlobals();
   }
 });
+
+test("displays an error when the form is empty", () => {
+  render(
+    <MemoryRouter initialEntries={["/plan/new"]}>
+      <App />
+    </MemoryRouter>
+  );
+
+  fireEvent.click(
+    screen.getByRole("button", { 
+      name: "Add to Reading Plan"
+     })
+    );
+
+    expect(screen.getByRole("alert")) .toHaveTextContent(
+      "Please enter a title and author."
+    );  
+});
+
+test("adds a book to the reading plan", async () => {
+  render(
+    <MemoryRouter initialEntries={["/plan/new"]}>
+      <App />
+    </MemoryRouter>
+  );
+
+  fireEvent.change(screen.getByLabelText("Book Title:"), {
+    target: { value: "The Hobbit" }
+  });
+  fireEvent.change(screen.getByLabelText("Author:"), {
+    target: { value: "J.R.R. Tolkien" }
+  });
+  fireEvent.change(screen.getByLabelText("Reading Time (minutes):"), {
+    target: { value: "300" }
+  });
+
+  fireEvent.click(
+    screen.getByRole("button", { 
+      name: "Add to Reading Plan" 
+    })
+  );
+
+  expect(screen.getByRole("heading", { 
+      name: "My Reading Plan"
+    })
+    ).toBeInTheDocument();
+  expect(
+    screen.getByText("The Hobbit")
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("by J.R.R. Tolkien")
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Reading time: 300 minutes")
+  ).toBeInTheDocument();
+});
