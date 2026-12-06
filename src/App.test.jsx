@@ -193,3 +193,47 @@ test("adds a book to the reading plan", async () => {
     screen.getByText("Reading time: 300 minutes")
   ).toBeInTheDocument();
 });
+
+test("removes a book from the reading plan", async () => {
+  render(
+    <MemoryRouter initialEntries={["/plan/new"]}>
+      <App />
+    </MemoryRouter>
+  );
+
+  fireEvent.change(screen.getByLabelText("Book Title:"), {
+    target: { value: "The Hobbit" }
+  });
+  fireEvent.change(screen.getByLabelText("Author:"), {
+    target: { value: "J.R.R. Tolkien" }
+  });
+  fireEvent.change(screen.getByLabelText("Reading Time (minutes):"), {
+    target: { value: "300" }
+  });
+
+  fireEvent.click(
+    screen.getByRole("button", { 
+      name: "Add to Reading Plan" 
+    })
+  );
+
+  expect(
+    await screen.findByText("The Hobbit")
+  ).toBeInTheDocument();
+
+  fireEvent.click(
+    screen.getByRole("button", { 
+      name: "Remove" 
+    })
+  );
+
+  expect(
+    screen.queryByText("The Hobbit")
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText("Your reading plan is empty.")
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Total reading time: 0 minutes")
+  ).toBeInTheDocument();
+});
