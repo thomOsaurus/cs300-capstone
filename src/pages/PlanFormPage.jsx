@@ -39,6 +39,7 @@ export default function PlanFormPage({ onAddReading }) {
             <input
                 id="title"
                 type="text"
+                required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
             />
@@ -46,6 +47,7 @@ export default function PlanFormPage({ onAddReading }) {
             <input
                 id="creator"
                 type="text"
+                required
                 value={creator}
                 onChange={(e) => setCreator(e.target.value)}
             />
@@ -53,6 +55,7 @@ export default function PlanFormPage({ onAddReading }) {
             <input
                 id="minutes"
                 type="number"
+                required
                 value={minutes}
                 onChange={(e) => setMinutes(e.target.value)}
             />
