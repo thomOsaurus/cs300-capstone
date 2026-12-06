@@ -1,6 +1,24 @@
-import { NavLink, Outlet } from "react-router";
-
+import { NavLink, Outlet, useLocation } from "react-router";
+import { useEffect, useRef } from "react";
 export default function Layout() {
+    const { pathname } = useLocation();
+    const mainRef = useRef(null);
+    useEffect(() => {
+        let pageTitle = "Page Not Found";
+            if (pathname === "/books") {
+                pageTitle = "Explore Books";
+            } else if (pathname.startsWith("/books/")) {
+                pageTitle = "Book Details";
+            } else if (pathname === "/plan") {
+                pageTitle = "My Reading Plan";
+            } else if (pathname === "/plan/new") {
+                pageTitle = "Add Reading";
+            }
+            document.title = `${pageTitle} | Reading Explorer and Planner`;
+            if (mainRef.current) {
+                mainRef.current.focus();
+            }
+        }, [pathname]);
   return (
     <>
      <header>
@@ -12,7 +30,7 @@ export default function Layout() {
         </nav>
      </header>
     
-     <main>
+        <main ref={mainRef} tabIndex={-1}>
      <Outlet />
      </main>
       
